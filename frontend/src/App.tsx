@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import './App.css'
-import { downloadCsv, fetchDefaults, fetchMarkets, runSearch } from './api'
+import { downloadCsv, downloadXlsx, fetchDefaults, fetchMarkets, runSearch } from './api'
 import { CandidateTable } from './components/CandidateTable'
 import { ClusterMap } from './components/ClusterMap'
 import { ControlRail } from './components/ControlRail'
@@ -14,6 +14,7 @@ export default function App() {
   const [markets, setMarkets] = useState<Market[]>([])
   const [result, setResult] = useState<RunResult | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [group, setGroup] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -33,6 +34,7 @@ export default function App() {
     try {
       const data = await runSearch(next)
       setResult(data)
+      setGroup('')
       setSelectedId(data.clusters[0]?.id ?? null)
     } catch (err) {
       setError((err as Error).message)
@@ -48,6 +50,22 @@ export default function App() {
   )
 
   const reviewCount = result?.summary.review_queue.length ?? 0
+
+  const groups = useMemo(() => {
+    const names = new Set<string>()
+    result?.clusters.forEach((cluster) => cluster.candidates.forEach((candidate) => names.add(candidate.group)))
+    return [...names].sort()
+  }, [result])
+
+  const pitchCount = useMemo(
+    () =>
+      result?.clusters.reduce(
+        (total, cluster) =>
+          total + cluster.candidates.filter((candidate) => candidate.builder_offer?.verdict === 'pitch').length,
+        0,
+      ) ?? 0,
+    [result],
+  )
 
   if (!config) {
     return (
@@ -83,6 +101,14 @@ export default function App() {
             <dd>{result?.summary.candidates_returned ?? '—'}</dd>
           </div>
           <div className="stat">
+            <dt>Anchor bar</dt>
+            <dd>{result ? formatCurrency(result.summary.anchor_min_price_used) : '—'}</dd>
+          </div>
+          <div className="stat">
+            <dt>Builder pitches</dt>
+            <dd>{result ? pitchCount : '—'}</dd>
+          </div>
+          <div className="stat">
             <dt>Needs review</dt>
             <dd>{result ? reviewCount : '—'}</dd>
           </div>
@@ -101,6 +127,12 @@ export default function App() {
         </p>
       )}
 
+      {result?.summary.notes.map((note) => (
+        <p className="notice" key={note}>
+          {note}
+        </p>
+      ))}
+
       <div className="layout">
         <ControlRail
           config={config}
@@ -110,6 +142,7 @@ export default function App() {
           onChange={(patch) => setConfig({ ...config, ...patch })}
           onRun={() => void run(config)}
           onExport={() => void downloadCsv(config).catch((err: Error) => setError(err.message))}
+          onExportXlsx={() => void downloadXlsx(config).catch((err: Error) => setError(err.message))}
           onReset={() => defaults && setConfig(defaults)}
         />
 
@@ -144,18 +177,38 @@ export default function App() {
                   onClick={() => setSelectedId(cluster.id)}
                 >
                   <strong>
-                    {cluster.anchors[0].city}
-                    {cluster.is_singleton ? ' (lone anchor)' : ''}
+                    {cluster.anchors[0].site_label ?? cluster.anchors[0].address}
+                    {cluster.anchors.length > 1 ? ` +${cluster.anchors.length - 1}` : ''}
                   </strong>
                   <small>
                     {cluster.anchors.length} anchor{cluster.anchors.length === 1 ? '' : 's'} ·{' '}
                     {cluster.candidates.length} candidates
                   </small>
-                  <small>avg {formatCurrency(cluster.avg_anchor_price)}</small>
+                  <small>
+                    avg {formatCurrency(cluster.avg_anchor_price)}
+                    {cluster.candidates[0] ? ` · top score ${cluster.candidates[0].score.toFixed(0)}` : ''}
+                  </small>
                 </button>
               ))}
             </div>
-            <CandidateTable cluster={selected} />
+            <div className="candidates">
+              {groups.length > 1 && (
+                <div className="group-filter" role="group" aria-label="Filter by group">
+                  {['', ...groups].map((name) => (
+                    <button
+                      key={name || 'all'}
+                      type="button"
+                      className="btn"
+                      aria-pressed={group === name}
+                      onClick={() => setGroup(name)}
+                    >
+                      {name || 'All'}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <CandidateTable cluster={selected} group={group} />
+            </div>
           </section>
         </main>
       </div>

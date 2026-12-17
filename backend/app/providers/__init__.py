@@ -2,8 +2,10 @@ from app.providers.attom import AttomParcelProvider, MissingCredentialsError
 from app.providers.base import ListingProvider, ParcelProvider, SkipTraceProvider
 from app.providers.fixture import (
     FixtureListingProvider,
+    FixtureLotSalesProvider,
     FixtureParcelProvider,
     available_markets,
+    market_meta,
 )
 from app.providers.miami_dade import MiamiDadeListingProvider, MiamiDadeParcelProvider
 from app.providers.tracerfy import TracerfyProvider
@@ -34,6 +36,7 @@ def get_skip_trace_provider(name: str = "tracerfy") -> SkipTraceProvider:
 __all__ = [
     "AttomParcelProvider",
     "FixtureListingProvider",
+    "FixtureLotSalesProvider",
     "FixtureParcelProvider",
     "ListingProvider",
     "MiamiDadeListingProvider",
@@ -43,6 +46,7 @@ __all__ = [
     "SkipTraceProvider",
     "TracerfyProvider",
     "available_markets",
+    "market_meta",
     "get_listing_provider",
     "get_parcel_provider",
     "get_skip_trace_provider",

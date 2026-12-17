@@ -87,7 +87,8 @@ def test_filters_and_ranking() -> None:
         _parcel("drop-new", 25.79014, -80.14006, "Linda Brennan", 1_100_000, 1999),
         _parcel("drop-far", 25.7990, -80.1500, "Linda Brennan", 1_100_000, 1950),
     ]
-    result = run_pipeline(SearchConfig(), StubListings(anchors), StubParcels(parcels))
+    config = SearchConfig(candidate_max_value=2_500_000, candidate_max_year_built=1970)
+    result = run_pipeline(config, StubListings(anchors), StubParcels(parcels))
 
     assert len(result.clusters) == 1
     ids = [c.parcel.parcel_id for c in result.clusters[0].candidates]
@@ -108,7 +109,17 @@ def test_candidate_cap_is_configurable() -> None:
 
 
 def test_fixture_market_runs_end_to_end() -> None:
-    result = run_pipeline(SearchConfig(), FixtureListingProvider(), FixtureParcelProvider())
+    config = SearchConfig(
+        market="miami-dade-fl",
+        anchor_min_price=15_000_000,
+        anchor_min_year_built=2023,
+        anchor_min_count=0,
+        allow_singleton_clusters=False,
+        candidate_max_value=2_500_000,
+        candidate_max_year_built=1970,
+        max_candidates_per_cluster=10,
+    )
+    result = run_pipeline(config, FixtureListingProvider(), FixtureParcelProvider())
     assert result.summary.anchors_found > 0
     assert result.summary.clusters_found > 0
     assert result.summary.candidates_returned > 0

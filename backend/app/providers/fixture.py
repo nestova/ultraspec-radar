@@ -3,7 +3,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from app.geo import haversine_ft
-from app.models import AnchorHome, Parcel
+from app.models import AnchorHome, LotSale, Parcel
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 
@@ -49,3 +49,29 @@ class FixtureParcelProvider:
         payload = _load_market(market)
         parcels = [Parcel(**record) for record in payload["parcels"]]
         return [p for p in parcels if haversine_ft(lat, lon, p.lat, p.lon) <= radius_ft]
+
+
+def market_meta(market: str) -> dict:
+    """Grouping scheme and default overrides a market dataset carries (empty for unknown markets)."""
+    try:
+        payload = _load_market(market)
+    except FileNotFoundError:
+        return {"grouping": "zip", "defaults": {}, "imported": False}
+    return {
+        "grouping": payload.get("grouping", "zip"),
+        "defaults": payload.get("defaults", {}),
+        "imported": bool(payload.get("imported", False)),
+    }
+
+
+class FixtureLotSalesProvider:
+    """Recorded builder/developer lot purchases for a market, used for builder-offer estimates."""
+
+    name = "fixture:lot-sales"
+
+    def fetch_lot_sales(self, market: str) -> list[LotSale]:
+        try:
+            payload = _load_market(market)
+        except FileNotFoundError:
+            return []
+        return [LotSale(**record) for record in payload.get("lot_sales", [])]
