@@ -184,6 +184,7 @@ def main() -> None:
         "label": args.label,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "note": "Imported from a PropStream teardown pull with scripts/import_propstream.py.",
+        "imported": True,
         "grouping": args.grouping,
         "defaults": {"min_plausible_value": args.min_plausible_value} if args.min_plausible_value else {},
         "anchors": anchors,

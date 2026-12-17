@@ -1,4 +1,7 @@
-import type { Candidate, Cluster } from '../types'
+import { useState } from 'react'
+
+import { skipTrace } from '../api'
+import type { Candidate, Cluster, OwnerContact } from '../types'
 import { formatCurrency, formatFeet, formatNumber } from '../format'
 
 interface Props {
@@ -31,6 +34,38 @@ function offerTitle(candidate: Candidate): string {
 }
 
 export function CandidateTable({ cluster, group }: Props) {
+  const [contacts, setContacts] = useState<Record<string, OwnerContact>>({})
+  const [tracing, setTracing] = useState<Set<string>>(new Set())
+  const [errors, setErrors] = useState<Record<string, string>>({})
+
+  const handleSkipTrace = async (candidate: Candidate) => {
+    const parcelId = candidate.parcel.parcel_id
+    setTracing((prev) => new Set(prev).add(parcelId))
+    setErrors((prev) => {
+      const next = { ...prev }
+      delete next[parcelId]
+      return next
+    })
+    try {
+      const contact = await skipTrace(
+        parcelId,
+        candidate.parcel.address,
+        candidate.parcel.city,
+        candidate.parcel.state,
+        candidate.parcel.zip_code,
+      )
+      setContacts((prev) => ({ ...prev, [parcelId]: contact }))
+    } catch (err) {
+      setErrors((prev) => ({ ...prev, [parcelId]: (err as Error).message }))
+    } finally {
+      setTracing((prev) => {
+        const next = new Set(prev)
+        next.delete(parcelId)
+        return next
+      })
+    }
+  }
+
   if (!cluster) {
     return (
       <div className="empty">
@@ -72,12 +107,17 @@ export function CandidateTable({ cluster, group }: Props) {
             <th scope="col">Owned</th>
             <th scope="col">Builder price</th>
             <th scope="col">Flags</th>
+            <th scope="col">Owner contact</th>
           </tr>
         </thead>
         <tbody>
           {candidates.map((candidate, index) => {
             const offer = candidate.builder_offer
             const verdict = offer ? VERDICT[offer.verdict] : null
+            const parcelId = candidate.parcel.parcel_id
+            const contact = contacts[parcelId]
+            const isTracing = tracing.has(parcelId)
+            const error = errors[parcelId]
             return (
               <tr key={candidate.parcel.parcel_id}>
                 <td className="rank">{index + 1}</td>
@@ -135,6 +175,25 @@ export function CandidateTable({ cluster, group }: Props) {
                 </td>
                 <td className="flags">
                   <small>{candidate.flags.join('; ')}</small>
+                </td>
+                <td className="mono">
+                  {contact ? (
+                    <small>
+                      {contact.phones.join(', ') || 'no phone'}
+                      <br />
+                      {contact.emails.join(', ') || 'no email'}
+                    </small>
+                  ) : (
+                    <button
+                      type="button"
+                      className="skip-trace-btn"
+                      disabled={isTracing}
+                      onClick={() => void handleSkipTrace(candidate)}
+                    >
+                      {isTracing ? 'Tracing…' : error ? 'Retry' : 'Skip trace'}
+                    </button>
+                  )}
+                  {error && <span className="skip-trace-error">{error}</span>}
                 </td>
               </tr>
             )

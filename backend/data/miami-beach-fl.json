@@ -2,6 +2,7 @@
  "label": "Miami Beach, FL (PropStream pull, Dec 15 2026)",
  "generated_at": "2026-12-17T08:28:08.460910+00:00",
  "note": "Imported from a PropStream teardown pull with scripts/import_propstream.py.",
+ "imported": true,
  "grouping": "miami-beach-waterfront",
  "defaults": {
   "min_plausible_value": 1000000.0

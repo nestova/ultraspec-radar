@@ -56,8 +56,12 @@ def market_meta(market: str) -> dict:
     try:
         payload = _load_market(market)
     except FileNotFoundError:
-        return {"grouping": "zip", "defaults": {}}
-    return {"grouping": payload.get("grouping", "zip"), "defaults": payload.get("defaults", {})}
+        return {"grouping": "zip", "defaults": {}, "imported": False}
+    return {
+        "grouping": payload.get("grouping", "zip"),
+        "defaults": payload.get("defaults", {}),
+        "imported": bool(payload.get("imported", False)),
+    }
 
 
 class FixtureLotSalesProvider:
@@ -66,5 +70,8 @@ class FixtureLotSalesProvider:
     name = "fixture:lot-sales"
 
     def fetch_lot_sales(self, market: str) -> list[LotSale]:
-        payload = _load_market(market)
+        try:
+            payload = _load_market(market)
+        except FileNotFoundError:
+            return []
         return [LotSale(**record) for record in payload.get("lot_sales", [])]

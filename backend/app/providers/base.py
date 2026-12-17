@@ -1,6 +1,6 @@
 from typing import Protocol, runtime_checkable
 
-from app.models import AnchorHome, LotSale, Parcel
+from app.models import AnchorHome, LotSale, OwnerContact, Parcel
 
 
 @runtime_checkable
@@ -30,4 +30,14 @@ class LotSalesProvider(Protocol):
     name: str
 
     def fetch_lot_sales(self, market: str) -> list[LotSale]:
+        ...
+
+
+@runtime_checkable
+class SkipTraceProvider(Protocol):
+    """Skip-traces property owners to retrieve phone numbers and email addresses."""
+
+    name: str
+
+    def skip_trace(self, address: str, city: str, state: str, zip_code: str = "") -> OwnerContact:
         ...
