@@ -2,8 +2,10 @@ from app.providers.attom import AttomParcelProvider, MissingCredentialsError
 from app.providers.base import ListingProvider, ParcelProvider
 from app.providers.fixture import (
     FixtureListingProvider,
+    FixtureLotSalesProvider,
     FixtureParcelProvider,
     available_markets,
+    market_meta,
 )
 
 
@@ -26,11 +28,13 @@ def get_parcel_provider(name: str = "fixture") -> ParcelProvider:
 __all__ = [
     "AttomParcelProvider",
     "FixtureListingProvider",
+    "FixtureLotSalesProvider",
     "FixtureParcelProvider",
     "ListingProvider",
     "MissingCredentialsError",
     "ParcelProvider",
     "available_markets",
+    "market_meta",
     "get_listing_provider",
     "get_parcel_provider",
 ]

@@ -1,6 +1,6 @@
 from typing import Protocol, runtime_checkable
 
-from app.models import AnchorHome, Parcel
+from app.models import AnchorHome, LotSale, Parcel
 
 
 @runtime_checkable
@@ -20,4 +20,14 @@ class ParcelProvider(Protocol):
     name: str
 
     def fetch_parcels_near(self, market: str, lat: float, lon: float, radius_ft: float) -> list[Parcel]:
+        ...
+
+
+@runtime_checkable
+class LotSalesProvider(Protocol):
+    """Source of what builders paid for lots before building new."""
+
+    name: str
+
+    def fetch_lot_sales(self, market: str) -> list[LotSale]:
         ...
