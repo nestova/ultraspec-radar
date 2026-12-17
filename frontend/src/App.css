@@ -334,6 +334,43 @@ tbody tr:hover {
   color: var(--flag);
 }
 
+.tag-pitch {
+  border-color: var(--survey);
+  color: var(--survey);
+}
+
+.candidates {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.candidates .table-wrap {
+  flex: 1;
+}
+
+.group-filter {
+  display: flex;
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.group-filter .btn[aria-pressed='true'] {
+  border-color: var(--anchor);
+  color: var(--anchor);
+}
+
+tbody td small {
+  color: var(--text-muted);
+}
+
+td.flags {
+  min-width: 340px;
+  white-space: normal;
+}
+
 .notice {
   margin: 0;
   padding: 10px 24px;

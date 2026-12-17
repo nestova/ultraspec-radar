@@ -33,8 +33,8 @@ export async function runSearch(config: SearchConfig): Promise<RunResult> {
   return response.json()
 }
 
-export async function downloadCsv(config: SearchConfig): Promise<void> {
-  const response = await fetch('/api/run/export.csv', {
+async function download(path: string, config: SearchConfig, extension: string): Promise<void> {
+  const response = await fetch(path, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(config),
@@ -44,9 +44,17 @@ export async function downloadCsv(config: SearchConfig): Promise<void> {
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
-  link.download = `ultraspec-${config.market}.csv`
+  link.download = `ultraspec-${config.market}.${extension}`
   document.body.appendChild(link)
   link.click()
   link.remove()
   URL.revokeObjectURL(url)
+}
+
+export function downloadCsv(config: SearchConfig): Promise<void> {
+  return download('/api/run/export.csv', config, 'csv')
+}
+
+export function downloadXlsx(config: SearchConfig): Promise<void> {
+  return download('/api/run/export.xlsx', config, 'xlsx')
 }

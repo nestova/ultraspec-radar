@@ -101,7 +101,7 @@ export function ClusterMap({ clusters, selected, config, onSelectCluster }: Prop
 
       <div className="legend">
         <span>
-          <i className="swatch swatch-anchor" /> $15M+ new construction
+          <i className="swatch swatch-anchor" /> New-build anchor
         </span>
         <span>
           <i className="swatch swatch-candidate" /> Ranked candidate parcel
